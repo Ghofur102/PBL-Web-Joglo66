@@ -1,6 +1,14 @@
 <IfModule mod_rewrite.c>
     RewriteEngine On
 
+    # Pastikan Authorization header diteruskan ke PHP (FastCGI/CGI) & internal rewrite
+    <IfModule mod_setenvif.c>
+        SetEnvIf Authorization "(.*)" HTTP_AUTHORIZATION=$1
+    </IfModule>
+
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
     # Pastikan tidak membaca ulang folder public jika sudah di dalam
     RewriteCond %{REQUEST_URI} !^/public/
 

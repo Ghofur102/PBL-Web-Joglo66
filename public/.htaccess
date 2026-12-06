@@ -5,7 +5,10 @@
 
     RewriteEngine On
 
-    # Handle Authorization Header bawaan Laravel
+    # Handle Authorization Header bawaan Laravel & fallback SetEnvIf
+    <IfModule mod_setenvif.c>
+        SetEnvIf Authorization "(.*)" HTTP_AUTHORIZATION=$1
+    </IfModule>
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
 
