@@ -2,9 +2,11 @@
 
 namespace Tests\Unit\Services;
 
+use App\Enums\BookingDetailStatus;
 use App\Enums\PaymentStatus;
 use App\Enums\PaymentType;
 use App\Models\Booking;
+use App\Models\BookingDetail;
 use App\Models\Field;
 use App\Models\Payment;
 use App\Models\User;
@@ -127,8 +129,17 @@ class FinancialReportServiceTest extends TestCase
 
     private function createBookingAttribute(Booking $booking, Field $field, int $price, string $date): void
     {
-        DB::table('booking_attributes')->insert([
+        $detail = BookingDetail::create([
             'fk_booking_id' => $booking->id,
+            'play_date' => $date,
+            'start_play_time' => '10:00:00',
+            'end_play_time' => '11:00:00',
+            'price' => $price,
+            'status' => BookingDetailStatus::WAITING->value,
+        ]);
+
+        DB::table('booking_attributes')->insert([
+            'fk_booking_detail_id' => $detail->id,
             'fk_attribute_id' => $this->createAttribute($field->id),
             'quantity' => 1,
             'price' => $price,

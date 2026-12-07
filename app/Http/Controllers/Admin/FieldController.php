@@ -186,4 +186,44 @@ class FieldController extends Controller
 
         return response()->json($data, $status);
     }
+
+    public function openField(Request $request): JsonResponse
+    {
+        $status = 200;
+        $data = [];
+
+        try {
+            $validator = Validator::make($request->all(), [
+                'fk_field_id' => ['required', 'integer', 'exists:fields,id'],
+            ]);
+
+            if ($validator->fails()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Data yang dikirim tidak valid.',
+                    'errors' => $validator->errors(),
+                ], 422);
+            }
+
+            if (! $this->checkFieldAccess($request->user(), (int) $request->fk_field_id)) {
+                throw new AccessDeniedHttpException(self::MSG_FORBIDDEN_FIELD);
+            }
+
+            $field = $this->fieldService->openField((int) $request->fk_field_id);
+
+            $data = [
+                'success' => true,
+                'message' => 'Status operasional lapangan berhasil diaktifkan.',
+                'data' => $field,
+            ];
+        } catch (HttpException $e) {
+            $status = $e->getStatusCode();
+            $data = ['success' => false, 'message' => $e->getMessage()];
+        } catch (Throwable $e) {
+            $status = 500;
+            $data = ['success' => false, 'message' => self::MSG_INTERNAL_ERROR];
+        }
+
+        return response()->json($data, $status);
+    }
 }

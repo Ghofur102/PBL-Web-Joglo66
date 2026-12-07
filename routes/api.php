@@ -49,6 +49,7 @@ Route::prefix('admin')->middleware(['auth:sanctum', 'check.field.admin'])->group
     Route::post('/update-field', [FieldController::class, 'update']);
     Route::get('/check-slot-availability/{field_id}/{date}', [FieldController::class, 'checkAvailability']);
     Route::post('/close-field', [FieldController::class, 'closeField']);
+    Route::post('/open-field', [FieldController::class, 'openField']);
 
     Route::get('/list-booking', [BookingController::class, 'index']);
     Route::post('/create-booking', [BookingController::class, 'store']);

@@ -37,11 +37,6 @@ abstract class ServiceTestCase extends TestCase
 
         DB::purge('mysql');
         DB::purge('mysql_joglo66_app');
-
-        $this->artisan('migrate:fresh', [
-            '--database' => 'mysql',
-            '--force' => true,
-        ])->assertExitCode(0);
     }
 
     protected function tearDown(): void
@@ -280,7 +275,7 @@ abstract class ServiceTestCase extends TestCase
             'new_start_play_time' => $newStartTime,
             'new_end_play_time' => $newEndTime,
             'new_price' => $newPrice,
-            'status_refund' => ServiceTestData::CANCEL_REFUND_NONE,
+            'status_refund' => 'none',
             'reason' => ServiceTestData::RESCHEDULE_REASON,
             'approval_status' => ServiceTestData::APPROVAL_PENDING,
             'sender_by' => ServiceTestData::ROLE_TENANT,

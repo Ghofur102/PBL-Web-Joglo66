@@ -1044,6 +1044,13 @@ class AdminRequirementTest extends TestCase
      */
     public function test_tc_adm_09_3_pesan_error_saat_gangguan_server_aktivasi_lapangan(): void
     {
+        $mockFieldService = Mockery::mock(FieldService::class);
+        $mockFieldService->shouldReceive('openField')
+            ->once()
+            ->andThrow(new RuntimeException('DB connection lost'));
+
+        $this->app->instance(FieldService::class, $mockFieldService);
+
         $response = $this->actingAs($this->admin, 'sanctum')
             ->postJson('/api/admin/open-field', [
                 'fk_field_id' => $this->assignedField->id,

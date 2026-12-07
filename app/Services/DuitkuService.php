@@ -13,10 +13,10 @@ class DuitkuService
 
     public function __construct()
     {
-        $this->merchantCode = trim(env('DUITKU_MERCHANT_CODE', ''));
-        $this->merchantKey  = trim(env('DUITKU_MERCHANT_KEY', ''));
+        $this->merchantCode = trim((string) config('services.duitku.merchant_code', ''));
+        $this->merchantKey  = trim((string) config('services.duitku.merchant_key', ''));
 
-        $sandboxRaw = env('DUITKU_SANDBOX_MODE', true);
+        $sandboxRaw = config('services.duitku.sandbox_mode', true);
         $this->sandboxMode  = filter_var($sandboxRaw, FILTER_VALIDATE_BOOLEAN);
     }
 

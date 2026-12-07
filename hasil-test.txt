@@ -1,0 +1,432 @@
+
+   PASS  Tests\Unit\RefundRuleServiceTest
+  ✓ default rules cover cancel and reschedule
+
+   PASS  Tests\Unit\Services\Admin\AttributeRentalServiceTest
+  ✓ get active bookings filters and formats booking details                                                      0.01s  
+  ✓ execute rental calculates totals updates stock and rolls back invalid batch
+  ✓ process return marks rental returned and restores stock once
+  ✓ get history applies field search date status and pagination filters
+
+   PASS  Tests\Unit\Services\Admin\AttributeServiceTest
+  ✓ get attributes by fields                                                                                     3.75s  
+  ✓ get attribute types                                                                                          0.30s  
+  ✓ create attribute                                                                                             0.20s  
+  ✓ update attribute                                                                                             0.19s  
+  ✓ toggle attribute status                                                                                      0.23s  
+
+   PASS  Tests\Unit\Services\Admin\BookingExtensionServiceTest
+  ✓ extend session time
+
+   PASS  Tests\Unit\Services\Admin\BookingServiceTest
+  ✓ get booking list
+  ✓ create booking
+  ✓ get booking detail info
+  ✓ execute refund overpayment
+  ✓ calculate total paid for detail
+  ✓ apply booking filters
+  ✓ extract all booking details
+  ✓ group details by date
+  ✓ limit to latest dates
+  ✓ build result groups
+  ✓ calculate global paid for booking
+  ✓ is closed or cancelled status
+  ✓ should skip detail
+  ✓ build booking item
+  ✓ count closed affected bookings
+  ✓ validate and calculate details
+  ✓ has field conflict
+  ✓ validate field price
+  ✓ format indonesian date
+
+   PASS  Tests\Unit\Services\Admin\CancelServiceTest
+  ✓ execute                                                                                                      0.26s  
+  ✓ approve                                                                                                      0.58s  
+  ✓ reject                                                                                                       0.43s  
+
+   PASS  Tests\Unit\Services\Admin\DashboardServiceTest
+  ✓ get dashboard data
+
+   PASS  Tests\Unit\Services\Admin\ExpenseServiceTest
+  ✓ get expenses
+  ✓ get unique categories
+  ✓ create expense
+  ✓ update expense
+  ✓ delete expense
+
+   PASS  Tests\Unit\Services\Admin\FieldServiceTest
+  ✓ constructor
+  ✓ get field list
+  ✓ update field and pricing
+  ✓ check slot availability
+  ✓ execute field closure
+  ✓ get field closures for date
+  ✓ is slot closed by closure
+  ✓ process image update
+  ✓ delete old field image
+  ✓ process pricing rules update
+  ✓ has pricing overlaps
+  ✓ is slot occupied
+
+   PASS  Tests\Unit\Services\Admin\PaymentServiceTest
+  ✓ process                                                                                                      0.16s  
+  ✓ verify booking integrity                                                                                     0.28s  
+  ✓ verify and adjust financials                                                                                 0.30s  
+
+   PASS  Tests\Unit\Services\Admin\RescheduleServiceTest
+  ✓ execute                                                                                                      0.33s  
+  ✓ approve                                                                                                      0.40s  
+  ✓ reject                                                                                                       0.43s  
+
+   PASS  Tests\Unit\Services\Api\AuthServiceTest
+  ✓ login                                                                                                        0.48s  
+  ✓ get profile data                                                                                             0.34s  
+  ✓ logout                                                                                                       0.21s  
+
+   PASS  Tests\Unit\Services\Api\NotificationServiceTest
+  ✓ get paginated notifications                                                                                  0.17s  
+  ✓ get unread count                                                                                             0.48s  
+  ✓ mark as read                                                                                                 0.17s  
+  ✓ mark all as read                                                                                             0.15s  
+
+   PASS  Tests\Unit\Services\DuitkuServiceTest
+  ✓ constructor
+  ✓ create invoice
+
+   PASS  Tests\Unit\Services\FinancialReportServiceTest
+  ✓ get monthly report
+  ✓ build transaction list
+
+   PASS  Tests\Unit\Services\Owner\DownloadReportServiceTest
+  ✓ generate pdf report                                                                                          0.15s  
+
+   PASS  Tests\Unit\Services\Owner\EmployeeServiceTest
+  ✓ get employees list                                                                                           0.17s  
+  ✓ store employee                                                                                               0.25s  
+  ✓ update employee                                                                                              0.23s  
+  ✓ destroy employee                                                                                             0.21s  
+  ✓ sync user account                                                                                            0.25s  
+  ✓ create or update system user                                                                                 0.16s  
+  ✓ remove system user                                                                                           0.12s  
+  ✓ sync field workers                                                                                           0.17s  
+
+   PASS  Tests\Unit\Services\RefundRuleServiceTest
+  ✓ default rules                                                                                                0.01s  
+  ✓ sync rules
+  ✓ resolve percent
+  ✓ get terms
+  ✓ get policy
+  ✓ active rules
+  ✓ format term
+
+   PASS  Tests\Unit\Services\Tenant\Auth\TenantAuthServiceTest
+  ✓ authenticate                                                                                                 0.09s  
+  ✓ register tenant                                                                                              0.10s  
+  ✓ update profile                                                                                               0.11s  
+
+   PASS  Tests\Unit\Services\Tenant\Booking\TenantBookingServiceTest
+  ✓ calculate and group slots
+  ✓ process booking transaction
+  ✓ get booking success data
+  ✓ validate slots availability
+  ✓ check booking conflict
+  ✓ check field closure conflict
+
+   PASS  Tests\Unit\Services\Tenant\Booking\TenantCancelBookingServiceTest
+  ✓ constructor
+  ✓ get cancellation data
+  ✓ process cancellation
+  ✓ get policy
+  ✓ calculate payment totals
+
+   PASS  Tests\Unit\Services\Tenant\Booking\TenantHistoryServiceTest
+  ✓ get available payment statuses                                                                               0.09s  
+  ✓ get paginated history                                                                                        0.29s  
+  ✓ get booking detail                                                                                           0.27s  
+  ✓ calculate global paid per session                                                                            0.30s  
+  ✓ hydrate detail item                                                                                          0.32s  
+  ✓ resolve detail payments                                                                                      0.22s  
+  ✓ hydrate detail financials                                                                                    0.04s  
+  ✓ hydrate reschedules history                                                                                  0.03s  
+  ✓ hydrate detail statuses and permissions                                                                      0.03s  
+  ✓ determine detail status                                                                                      0.03s  
+  ✓ append financial summary                                                                                     0.03s  
+  ✓ get badge class                                                                                              0.04s  
+
+   PASS  Tests\Unit\Services\Tenant\Booking\TenantRescheduleServiceTest
+  ✓ get form preparation data                                                                                    0.11s  
+  ✓ validate and prepare review                                                                                  0.34s  
+  ✓ execute reschedule                                                                                           0.39s  
+  ✓ check reschedule rules                                                                                       0.42s  
+  ✓ get policy                                                                                                   0.40s  
+  ✓ check slot conflict                                                                                          0.47s  
+  ✓ is field closed on slot                                                                                      0.37s  
+  ✓ get new price                                                                                                0.48s  
+  ✓ determine status refund                                                                                      0.31s  
+  ✓ generate calendar                                                                                            0.04s  
+  ✓ get slots for date                                                                                           0.10s  
+  ✓ get closures for date                                                                                        0.45s  
+  ✓ build hourly slots                                                                                           0.39s  
+  ✓ check slot closure conflict                                                                                  0.30s  
+
+   PASS  Tests\Unit\Services\Tenant\Booking\TenantScheduleServiceTest
+  ✓ get available hourly slots                                                                                   0.08s  
+  ✓ calculate single slot metrics                                                                                0.21s  
+  ✓ get field closures from database                                                                             0.08s  
+  ✓ is slot overlapping with closures                                                                            0.22s  
+
+   PASS  Tests\Unit\Services\Tenant\NotificationServiceTest
+  ✓ get paginated notifications
+  ✓ get unread count
+  ✓ mark as read
+  ✓ mark all as read
+
+   PASS  Tests\Unit\Services\Tenant\Payment\TenantDuitkuServiceTest
+  ✓ process webhook callback                                                                                     0.10s  
+  ✓ verify duitku signature                                                                                      0.34s  
+  ✓ update payment and booking states                                                                            0.09s  
+
+   PASS  Tests\Unit\Services\Tenant\TenantDashboardServiceTest
+  ✓ get cached fields
+  ✓ get nearest bookings
+  ✓ get user bookings
+  ✓ format time difference
+  ✓ resolve days difference
+
+   PASS  Tests\Unit\Services\Treasure\SalaryServiceTest
+  ✓ get salary list
+  ✓ update or calculate salary
+  ✓ sync monthly salaries
+  ✓ validate not future date
+
+   PASS  Tests\Unit\Services\Treasure\SalaryUpdateTest
+  ✓ tc trs 01 1 berhasil memperbarui nominal gaji saat nominal valid dan diakses bendahara                       0.18s  
+  ✓ tc trs 01 2 gagal memperbarui nominal gaji saat nominal negatif                                              0.32s  
+  ✓ tc trs 01 3 gagal memperbarui nominal gaji saat diakses non bendahara                                        0.32s  
+  ✓ tc trs 01 4 membatalkan proses pembaruan nominal gaji saat tombol batal ditekan                              0.28s  
+
+   PASS  Tests\Feature\Admin\AssignedRequirements\AdminFunctionalRequirementsTest
+  ✓ tc adm 13 1 updates attribute on assigned field                                                              0.48s  
+  ✓ tc adm 14 1 rents attribute and decrements stock                                                             0.08s  
+  ✓ tc adm 15 1 creates expense with valid receipt                                                               0.06s  
+  ✓ tc adm 17 1 reschedules booking to available slot                                                            0.05s  
+  ✓ tc adm 18 1 cancels booking and records refund                                                               0.05s  
+  ✓ tc adm 19 1 calculates custom cancellation refund percentage                                                 0.07s  
+  ✓ tc adm 20 1 calculates custom refund for cheaper reschedule                                                  0.06s  
+  ✓ tc adm 21 1 marks more expensive reschedule as underpaid                                                     0.07s  
+  ✓ tc adm 22 1 marks pending refund as paid                                                                     0.08s  
+  ✓ tc adm 23 1 approves reschedule request                                                                      0.05s  
+  ✓ tc adm 24 1 rejects reschedule request                                                                       0.04s  
+  ✓ tc adm 25 1 approves cancellation request and records refund                                                 0.06s  
+  ✓ tc adm 26 1 rejects cancellation request without cancelling booking                                          0.06s  
+  ✓ tc adm 27 1 limits monthly report to assigned field                                                          0.05s  
+  ✓ tc adm 28 1 logs in admin and allows admin profile access                                                    0.07s  
+  ✓ tc adm 29 1 rejects unknown login email without issuing token                                                0.05s  
+  ✓ remaining attribute update scenarios with data set " t c- a d m-13.2"                                        0.04s  
+  ✓ remaining attribute update scenarios with data set " t c- a d m-13.3"                                        0.04s  
+  ✓ remaining attribute update scenarios with data set " t c- a d m-13.4"                                        0.04s  
+  ✓ remaining attribute update scenarios with data set " t c- a d m-13.5"                                        0.04s  
+  ✓ remaining attribute update scenarios with data set " t c- a d m-13.6"                                        0.04s  
+  ✓ remaining attribute rental scenarios with data set " t c- a d m-14.2"                                        0.04s  
+  ✓ remaining attribute rental scenarios with data set " t c- a d m-14.3"                                        0.04s  
+  ✓ remaining attribute rental scenarios with data set " t c- a d m-14.4"                                        0.08s  
+  ✓ remaining attribute rental scenarios with data set " t c- a d m-14.5"                                        0.06s  
+  ✓ remaining attribute rental scenarios with data set " t c- a d m-14.6"                                        0.07s  
+  ✓ remaining expense creation scenarios with data set " t c- a d m-15.2"                                        0.05s  
+  ✓ remaining expense creation scenarios with data set " t c- a d m-15.3"                                        0.06s  
+  ✓ remaining expense creation scenarios with data set " t c- a d m-15.4"                                        0.06s  
+  ✓ remaining expense creation scenarios with data set " t c- a d m-15.5"                                        0.07s  
+  ✓ remaining expense creation scenarios with data set " t c- a d m-15.6"                                        0.04s  
+  ✓ remaining admin reschedule scenarios with data set " t c- a d m-17.2"                                        0.10s  
+  ✓ remaining admin reschedule scenarios with data set " t c- a d m-17.3"                                        0.04s  
+  ✓ remaining admin reschedule scenarios with data set " t c- a d m-17.4"                                        0.07s  
+  ✓ remaining admin reschedule scenarios with data set " t c- a d m-17.5"                                        0.06s  
+  ✓ remaining admin cancellation scenarios with data set " t c- a d m-18.2"                                      0.06s  
+  ✓ remaining admin cancellation scenarios with data set " t c- a d m-18.3"                                      0.06s  
+  ✓ remaining admin cancellation scenarios with data set " t c- a d m-18.4"                                      0.06s  
+  ✓ remaining admin cancellation scenarios with data set " t c- a d m-18.5"                                      0.05s  
+  ✓ remaining custom cancellation refund boundaries with data set " t c- a d m-19.2"                             0.05s  
+  ✓ remaining custom cancellation refund boundaries with data set " t c- a d m-19.3"                             0.05s  
+  ✓ remaining custom cancellation refund boundaries with data set " t c- a d m-19.4"                             0.04s  
+  ✓ remaining custom cancellation refund boundaries with data set " t c- a d m-19.5"                             0.05s  
+  ✓ remaining custom cancellation refund boundaries with data set " t c- a d m-19.6"                             0.04s  
+  ✓ remaining reschedule refund boundaries with data set " t c- a d m-20.2"                                      0.06s  
+  ✓ remaining reschedule refund boundaries with data set " t c- a d m-20.3"                                      0.04s  
+  ✓ remaining reschedule refund boundaries with data set " t c- a d m-20.4"                                      0.04s  
+  ✓ remaining reschedule refund boundaries with data set " t c- a d m-20.5"                                      0.06s  
+  ✓ remaining reschedule settlement scenarios with data set " t c- a d m-21.2"                                   0.05s  
+  ✓ remaining reschedule settlement scenarios with data set " t c- a d m-21.3"                                   0.05s  
+  ✓ remaining refund payment scenarios with data set " t c- a d m-22.2"                                          0.06s  
+  ✓ remaining refund payment scenarios with data set " t c- a d m-22.4"                                          0.06s  
+  ✓ remaining reschedule approval scenarios with data set " t c- a d m-23.2"                                     0.05s  
+  ✓ remaining reschedule approval scenarios with data set " t c- a d m-23.3"                                     0.05s  
+  ✓ remaining reschedule approval scenarios with data set " t c- a d m-23.4"                                     0.04s  
+  ✓ remaining reschedule approval scenarios with data set " t c- a d m-23.5"                                     0.06s  
+  ✓ remaining reschedule rejection scenarios with data set " t c- a d m-24.2"                                    0.05s  
+  ✓ remaining reschedule rejection scenarios with data set " t c- a d m-24.3"                                    0.05s  
+  ✓ remaining reschedule rejection scenarios with data set " t c- a d m-24.4"                                    0.05s  
+  ✓ remaining cancellation approval scenarios with data set " t c- a d m-25.2"                                   0.07s  
+  ✓ remaining cancellation approval scenarios with data set " t c- a d m-25.3"                                   0.04s  
+  ✓ remaining cancellation approval scenarios with data set " t c- a d m-25.4"                                   0.05s  
+  ✓ remaining cancellation approval scenarios with data set " t c- a d m-25.5"                                   0.06s  
+  ✓ remaining cancellation rejection scenarios with data set " t c- a d m-26.2"                                  0.05s  
+  ✓ remaining cancellation rejection scenarios with data set " t c- a d m-26.3"                                  0.05s  
+  ✓ remaining cancellation rejection scenarios with data set " t c- a d m-26.4"                                  0.05s  
+  ✓ remaining monthly report scenarios with data set " t c- a d m-27.2"                                          0.06s  
+  ✓ remaining monthly report scenarios with data set " t c- a d m-27.3"                                          0.04s  
+  ✓ remaining monthly report scenarios with data set " t c- a d m-27.4"                                          0.06s  
+  ✓ remaining monthly report scenarios with data set " t c- a d m-27.5"                                          0.04s  
+  ✓ tc adm 28 2 admin token is denied from treasurer endpoint                                                    0.05s  
+  ✓ tc adm 28 3 inactive admin cannot login                                                                      0.04s  
+  ✓ tc adm 29 2 rejects wrong password with generic message                                                      0.04s  
+  ✓ tc adm 29 3 denies tenant login without token                                                                0.03s  
+  ✓ tc adm 29 4 rate limits repeated failed logins                                                               0.06s  
+
+   PASS  Tests\Feature\Admin\ExpenseUpdate\ExpenseUpdateTest
+  ✓ tc adm 16 1 updates expense for assigned field                                                               0.09s  
+  ✓ tc adm 16 2 rejects negative amount and keeps expense unchanged                                              0.04s  
+  ✓ tc adm 16 3 rejects expense from unassigned field and keeps it unchanged                                     0.06s  
+  ✓ tc adm 16 4 rejects script in expense description and keeps it unchanged                                     0.03s  
+
+   PASS  Tests\Feature\Api\AdminCancelApproveTest
+  ✓ admin can approve cancel successfully                                                                        0.12s  
+  ✓ admin approve cancel fails when not found                                                                    0.46s  
+
+   PASS  Tests\Feature\Api\AdminCancelBookingTest
+  ✓ admin can cancel booking successfully                                                                        0.13s  
+  ✓ admin cancel booking validation fails without reason                                                         0.37s  
+
+   PASS  Tests\Feature\Api\AdminCancelRejectTest
+  ✓ admin can reject cancel successfully                                                                         0.25s  
+  ✓ admin reject cancel validation fails without reason                                                          0.44s  
+
+   PASS  Tests\Feature\Api\AdminListCloseBookingTest
+  ✓ admin can get list close booking successfully                                                                0.28s  
+  ✓ unauthenticated user cannot get list close booking                                                           0.08s  
+
+   PASS  Tests\Feature\Api\AdminNotificationsIndexTest
+  ✓ admin can get notifications successfully                                                                     0.11s  
+
+   PASS  Tests\Feature\Api\AdminNotificationsReadAllTest
+  ✓ admin can mark all notifications as read successfully                                                        0.23s  
+
+   PASS  Tests\Feature\Api\AdminNotificationsReadTest
+  ✓ admin can mark notification as read successfully                                                             0.18s  
+
+   PASS  Tests\Feature\Api\AdminNotificationsUnreadCountTest
+  ✓ admin can get unread count successfully                                                                      0.14s  
+
+   PASS  Tests\Feature\Api\AdminRefundOverpaymentTest
+  ✓ admin can refund overpayment successfully                                                                    0.17s  
+  ✓ admin refund overpayment fails when not found                                                                0.26s  
+
+   PASS  Tests\Feature\Api\AdminRescheduleApproveTest
+  ✓ admin can approve reschedule successfully                                                                    0.21s  
+  ✓ admin approve reschedule not found                                                                           0.44s  
+
+   PASS  Tests\Feature\Api\AdminRescheduleBookingTest
+  ✓ admin can reschedule booking successfully                                                                    0.14s  
+  ✓ admin reschedule booking fails unauthorized                                                                  0.45s  
+
+   PASS  Tests\Feature\Api\AdminRescheduleRejectTest
+  ✓ admin can reject reschedule successfully                                                                     0.40s  
+  ✓ admin reject reschedule validation fails without reason                                                      0.45s  
+
+   PASS  Tests\Feature\Api\OwnerNotificationsIndexTest
+  ✓ owner can get notifications successfully                                                                     0.37s  
+
+   PASS  Tests\Feature\Api\OwnerNotificationsReadAllTest
+  ✓ owner can mark all notifications as read successfully                                                        0.17s  
+
+   PASS  Tests\Feature\Api\OwnerNotificationsReadTest
+  ✓ owner can mark notification as read successfully                                                             0.18s  
+
+   PASS  Tests\Feature\Api\OwnerNotificationsUnreadCountTest
+  ✓ owner can get unread count successfully                                                                      0.14s  
+
+   PASS  Tests\Feature\Rtm\AdminRequirementTest
+  ✓ tc adm 01 1 dashboard menampilkan ringkasan sesuai lapangan penugasan                                        0.21s  
+  ✓ tc adm 01 2 data statistik dashboard diperbarui saat lokasi berubah                                          0.38s  
+  ✓ tc adm 01 3 pesan error tampil saat server gagal muat dashboard                                              0.35s  
+  ✓ tc adm 02 1 kalender slot ditampilkan sesuai lokasi admin                                                    0.27s  
+  ✓ tc adm 02 2 pemetaan status slot diperbarui saat pilih tanggal lain                                          0.34s  
+  ✓ tc adm 02 3 akses ditolak saat buka kalender lapangan luar penugasan                                         0.39s  
+  ✓ tc adm 02 4 pesan error tampil saat gagal ambil slot                                                         0.22s  
+  ✓ tc adm 03 1 input data pemesan offline valid berhasil                                                        0.24s  
+  ✓ tc adm 03 2 pengisian data pemesan dibatalkan saat batal                                                     0.30s  
+  ✓ tc adm 03 3 menolak jika nama pemesan kosong atau kontak invalid                                             0.21s  
+  ✓ tc adm 04 1 berhasil kunci slot dan simpan transaksi dp offline                                              0.23s  
+  ✓ tc adm 04 2 simpan transaksi dp dibatalkan saat batal                                                        0.39s  
+  ✓ tc adm 04 3 menolak kunci slot dp saat bentrok dengan web tenant                                             0.33s  
+  ✓ tc adm 05 1 berhasil kunci slot dan simpan lunas tunai 100 persen                                            0.31s  
+  ✓ tc adm 05 2 konfirmasi pembayaran lunas dibatalkan saat batal                                                0.34s  
+  ✓ tc adm 05 3 menolak kunci slot lunas jika slot sudah terisi                                                  0.23s  
+  ✓ tc adm 06 1 pelunasan dp menjadi lunas sisa tagihan nol                                                      0.32s  
+  ✓ tc adm 06 2 proses pelunasan dibatalkan saat batal                                                           0.45s  
+  ✓ tc adm 06 3 pelunasan ditolak saat transaksi dp sudah dibatalkan                                             0.34s  
+  ✓ tc adm 07 1 daftar riwayat tampil sesuai lapangan penugasan                                                  0.37s  
+  ✓ tc adm 07 2 daftar riwayat tersaring berdasarkan filter dan tanggal                                          0.34s  
+  ✓ tc adm 07 3 menolak akses riwayat lokasi lapangan luar hak kelola                                            0.30s  
+  ✓ tc adm 08 1 berhasil mengubah data master lapangan area tugas                                                0.37s  
+  ✓ tc adm 08 2 perubahan data lapangan dibatalkan saat batal                                                    0.37s  
+  ✓ tc adm 08 3 menolak edit lapangan bukan area penugasan admin                                                 0.19s  
+  ✓ tc adm 09 1 mengaktifkan status operasional lapangan dari nonaktif                                           0.21s  
+  ✓ tc adm 09 2 pengaktifan status lapangan dibatalkan saat batal                                                0.19s  
+  ✓ tc adm 09 3 pesan error saat gangguan server aktivasi lapangan                                               0.25s  
+  ✓ tc adm 10 1 berhasil nonaktifkan lapangan pada tanggal tertentu                                              0.23s  
+  ✓ tc adm 10 2 penutupan operasional dibatalkan saat batal                                                      0.26s  
+  ✓ tc adm 10 3 menolak penutupan jika tanggal sudah berlalu                                                     0.22s  
+  ✓ tc adm 11 1 notifikasi darurat terkirim ke penyewa terdampak                                                 0.25s  
+  ✓ tc adm 11 2 slot dikunci tanpa notifikasi saat tidak ada transaksi aktif                                     0.41s  
+  ✓ tc adm 11 3 rollback otomatis jika gagal saat penutupan dan notifikasi                                       0.25s  
+  ✓ tc adm 12 1 berhasil tambah master atribut saat input valid                                                  0.23s  
+  ✓ tc adm 12 2 penambahan atribut dibatalkan saat batal                                                         0.25s  
+  ✓ tc adm 12 3 menolak tambah atribut saat stok atau tarif negatif                                              0.20s  
+  ✓ tc adm 12 4 menolak tambah atribut mengandung skrip xss                                                      0.21s  
+
+   PASS  Tests\Feature\Rtm\TreasurerRequirementTest
+  ✓ tc trs 01 1 berhasil memperbarui nominal gaji saat nominal valid                                             0.27s  
+  ✓ tc trs 01 2 gagal memperbarui nominal gaji saat nominal negatif                                              0.34s  
+  ✓ tc trs 01 3 gagal memperbarui nominal gaji saat diakses non bendahara                                        0.29s  
+  ✓ tc trs 01 4 membatalkan proses pembaruan nominal gaji saat batal                                             0.27s  
+  ✓ tc trs 02 1 berhasil sinkronisasi pengeluaran gaji bulan berjalan                                            0.41s  
+  ✓ tc trs 02 2 rollback otomatis jika gagal transaksi saat sinkronisasi                                         0.38s  
+  ✓ tc trs 02 3 gagal sinkronisasi jika mengakses lapangan luar penugasan                                        0.31s  
+  ✓ tc trs 02 4 membatalkan proses sinkronisasi saat batal                                                       0.25s  
+  ✓ tc trs 03 1 laporan keuangan sesuai cakupan lapangan bendahara                                               0.29s  
+  ✓ tc trs 03 2 laporan keuangan memuat ulang saat filter bulan tahun berubah                                    0.37s  
+  ✓ tc trs 03 3 menampilkan pesan error saat gangguan server laporan                                             0.39s  
+  ✓ tc trs 04 1 login berhasil mengidentifikasi peran bendahara                                                  0.27s  
+  ✓ tc trs 04 2 gagal login saat email atau password salah                                                       0.27s  
+  ✓ tc trs 04 3 ditolak login jika role penyewa masuk ke mobile                                                  0.26s  
+  ✓ tc trs 04 4 proses login dibatalkan sebelum submit                                                           0.26s  
+  ✓ tc trs 05 1 blokir akses saat kredensial tidak ditemukan                                                     0.40s  
+  ✓ tc trs 05 2 blokir akses saat role tidak sesuai peruntukan platform                                          0.31s  
+
+   PASS  Tests\Feature\Web\TenantBookingConfirmationCancelledTest
+  ✓ tenant can submit cancel confirmation                                                                        0.33s  
+  ✓ tenant cancel confirmation validation fails without reason                                                   0.31s  
+
+   PASS  Tests\Feature\Web\TenantBookingConfirmationRescheduleTest
+  ✓ tenant can submit confirmation reschedule                                                                    0.32s  
+  ✓ tenant confirmation reschedule validation fails on missing fields                                            0.34s  
+
+   PASS  Tests\Feature\Web\TenantBookingFormCancelledTest
+  ✓ tenant can view cancel form successfully                                                                     0.36s  
+  ✓ tenant cannot view cancel form for other users booking                                                       0.31s  
+
+   PASS  Tests\Feature\Web\TenantBookingFormRescheduleTest
+  ✓ tenant can view reschedule form successfully                                                                 0.39s  
+  ✓ tenant cannot view reschedule form for other users booking                                                   0.33s  
+
+   PASS  Tests\Feature\Web\TenantBookingProcessCancelledTest
+  ✓ tenant can process cancellation successfully                                                                 0.43s  
+  ✓ tenant process cancellation fails on missing detail                                                          0.38s  
+
+   PASS  Tests\Feature\Web\TenantBookingProcessRescheduleTest
+  ✓ tenant can process reschedule successfully                                                                   0.14s  
+  ✓ tenant process reschedule fails when slot invalid                                                            0.39s  
+
+  Tests:    318 passed (1082 assertions)
+  Duration: 355.42s
+

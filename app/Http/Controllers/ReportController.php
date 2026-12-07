@@ -33,7 +33,7 @@ class ReportController extends Controller
             $user = $request->user();
             $fieldIds = $this->normalizeFieldIds($request->input('field_ids'));
 
-            if ($user && $user->role === 'worker') {
+            if ($user && in_array($user->role, ['worker', 'treasurer'], true)) {
                 $accessibleFieldIds = $this->getAccessibleFieldIds($user);
 
                 if (empty($accessibleFieldIds)) {

@@ -54,7 +54,7 @@ class DashboardServiceTest extends TestCase
             'team_name' => 'Dashboard FC',
             'booking_date' => $today,
         ]);
-        BookingDetail::create([
+        $detail = BookingDetail::create([
             'fk_booking_id' => $booking->id,
             'play_date' => $today,
             'start_play_time' => '09:00:00',
@@ -97,7 +97,7 @@ class DashboardServiceTest extends TestCase
             'type' => 'olahraga',
         ]);
         DB::table('booking_attributes')->insert([
-            'fk_booking_id' => $booking->id,
+            'fk_booking_detail_id' => $detail->id,
             'fk_attribute_id' => $attribute->id,
             'quantity' => 1,
             'price' => 30000,

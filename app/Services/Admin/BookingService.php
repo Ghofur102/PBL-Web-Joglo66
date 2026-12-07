@@ -54,9 +54,9 @@ class BookingService
                 'fk_field_id' => $payload['field_id'],
                 'team_name' => $payload['team_name'],
                 'booking_date' => $payload['booking_date'],
-                'customer_phone' => $payload['customer_phone'] ?? null,
-                'customer_email' => $payload['customer_email'] ?? null,
-                'notes' => $payload['notes'] ?? null,
+                'customer_phone' => $payload['customer_phone'] ?? '-',
+                'customer_email' => $payload['customer_email'] ?? '-',
+                'notes' => $payload['notes'] ?? '-',
             ]);
 
             foreach ($payload['details'] as $detail) {

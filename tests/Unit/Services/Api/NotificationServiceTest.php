@@ -40,7 +40,7 @@ class NotificationServiceTest extends ServiceTestCase
         BookingReschedule::query()->create([
             'fk_booking_detail_id' => $detail->id,
             'old_date' => ServiceTestData::DATE_25_OCT_2026,
-            'status_refund' => ServiceTestData::CANCEL_REFUND_NONE,
+            'status_refund' => 'none',
             'approval_status' => ServiceTestData::APPROVAL_APPROVED,
             'sender_by' => ServiceTestData::ROLE_TENANT,
         ]);

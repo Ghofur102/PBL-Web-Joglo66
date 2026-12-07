@@ -16,6 +16,7 @@ class SyncSalaryRequest extends FormRequest
         return [
             'bulan' => ['required', 'integer', 'min:1', 'max:12'],
             'tahun' => ['required', 'integer', 'min:2000', 'max:' . date('Y')],
+            'field_id' => ['sometimes', 'integer', 'exists:fields,id'],
         ];
     }
 }

@@ -144,17 +144,26 @@ class SalaryServiceTest extends TestCase
 
         $this->assertSame(2, $synced);
         $this->assertSame(2, EmployeeSalary::where('period_month', 'january')->count());
-        $this->assertDatabaseHas('expenses', ['category' => 'Gaji', 'amount' => 300000], 'mysql_joglo66_app');
+        $this->assertDatabaseHas('expenses', [
+            'category' => 'Gaji',
+            'quantity' => 1,
+            'unit_price' => 300000,
+        ], 'mysql_joglo66_app');
     }
 
     public function test_validate_not_future_date(): void
     {
         $method = new \ReflectionMethod(SalaryService::class, 'validateNotFutureDate');
         $service = new SalaryService;
-        $method->invoke($service, (int) date('n'), (int) date('Y'));
+        $currentMonth = (int) date('n');
+        $currentYear = (int) date('Y');
+        $method->invoke($service, $currentMonth, $currentYear);
+
+        $futureMonth = $currentMonth === 12 ? 1 : $currentMonth + 1;
+        $futureYear = $currentMonth === 12 ? $currentYear + 1 : $currentYear;
 
         $this->expectException(HttpException::class);
-        $method->invoke($service, (int) date('n') === 12 ? 1 : (int) date('n') + 1, (int) date('Y'));
+        $method->invoke($service, $futureMonth, $futureYear);
     }
 
     private function createEmployee(string $name, int $salary, string $status): Employee
