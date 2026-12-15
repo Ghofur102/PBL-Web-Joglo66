@@ -31,6 +31,7 @@ class OwnerFieldRequest extends FormRequest
             'min_cancel_days' => 'nullable|integer|min:0|max:30',
             'min_reschedule_days' => 'nullable|integer|min:0|max:30',
             'max_reschedule_times' => 'nullable|integer|min:1|max:10',
+            'status' => 'sometimes|in:active,inactive',
         ], $this->refundRulesValidationRules());
     }
 

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Tenant;
 
+use App\Enums\GeneralStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Tenant\GetTenantDashboardRequest;
 use App\Models\Field;
@@ -22,7 +23,7 @@ class DashboardController extends Controller
     public function index(GetTenantDashboardRequest $request): View
     {
         $userId = Auth::id();
-        $fields = Field::all();
+        $fields = Field::query()->where('status', GeneralStatus::ACTIVE->value)->get();
 
         $selectedFieldId = $request->query('field_id');
         $selectedField = null;
@@ -30,7 +31,10 @@ class DashboardController extends Controller
         $userBookings = collect();
 
         if ($selectedFieldId) {
-            $selectedField = Field::query()->with('refundRules')->findOrFail($selectedFieldId);
+            $selectedField = Field::query()
+                ->with('refundRules')
+                ->where('status', GeneralStatus::ACTIVE->value)
+                ->findOrFail($selectedFieldId);
             $now = Carbon::now();
 
             $nearestBookings = $this->dashboardService->getNearestBookings((int) $selectedFieldId, $now);

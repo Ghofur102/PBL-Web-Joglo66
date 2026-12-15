@@ -6,6 +6,7 @@ use App\Enums\BookingDetailStatus;
 use App\Models\BookingCancelled;
 use App\Models\BookingDetail;
 use App\Models\BookingReschedule;
+use App\Models\FieldClosure;
 use App\Models\FieldPrice;
 use App\Models\FieldWorker;
 use App\Models\User;
@@ -82,6 +83,12 @@ class TenantRescheduleService
             throw new DomainException('Tidak dapat mengajukan reschedule karena sesi ini sedang menunggu persetujuan pembatalan.');
         }
 
+        if ($this->isFieldClosureDetail($detail)) {
+            $this->executeClosureReschedule($detail, $validated);
+
+            return;
+        }
+
         $review = $this->validateAndPrepareReview($detail, $validated);
         $tenantUser = Auth::user();
         $field = $detail->booking->field;
@@ -136,6 +143,77 @@ class TenantRescheduleService
                 }
             }
         });
+    }
+
+    private function isFieldClosureDetail(BookingDetail $detail): bool
+    {
+        return strtolower((string) $detail->status) === BookingDetailStatus::FIELD_CLOSURE->value;
+    }
+
+    private function executeClosureReschedule(BookingDetail $detail, array $validated): void
+    {
+        $newSlot = [
+            'new_play_date' => $validated['new_play_date'],
+            'new_start_play_time' => $validated['new_start_play_time'],
+            'new_end_play_time' => $validated['new_end_play_time'],
+        ];
+
+        $this->checkSlotConflict($detail, $newSlot);
+
+        $tenantUser = Auth::user();
+        $field = $detail->booking->field;
+        $closureId = $this->findRelatedClosureId($detail);
+
+        DB::connection(self::DB_CONN)->transaction(function () use ($detail, $validated, $tenantUser, $field, $closureId) {
+            BookingReschedule::create([
+                'fk_booking_detail_id' => $detail->id,
+                'fk_field_closure_id' => $closureId,
+                'old_date' => $detail->play_date,
+                'new_play_date' => $validated['new_play_date'],
+                'new_start_play_time' => $validated['new_start_play_time'],
+                'new_end_play_time' => $validated['new_end_play_time'],
+                'new_price' => (int) $detail->price,
+                'status_refund' => 'none',
+                'reason' => $validated['reason'],
+                'approval_status' => 'approved',
+                'sender_by' => 'tenant',
+            ]);
+
+            $detail->update([
+                'play_date' => $validated['new_play_date'],
+                'start_play_time' => Carbon::parse($validated['new_start_play_time'])->format('H:i:s'),
+                'end_play_time' => Carbon::parse($validated['new_end_play_time'])->format('H:i:s'),
+                'status' => BookingDetailStatus::CLOSED_FIELD_RESCHEDULE->value,
+            ]);
+
+            $workerUserIds = FieldWorker::query()
+                ->where('fk_field_id', $field->id)
+                ->pluck('fk_user_id');
+
+            $workers = User::whereIn('id', $workerUserIds)->get();
+            if ($workers->isNotEmpty() && $tenantUser) {
+                Notification::send($workers, new GeneralBookingNotification([
+                    'title' => 'Reschedule Akibat Penutupan Lapangan',
+                    'message' => "Penyewa {$tenantUser->name} memindahkan jadwal booking #{$detail->fk_booking_id} ke {$validated['new_play_date']} pukul {$validated['new_start_play_time']} tanpa biaya tambahan.",
+                    'type' => 'closure_reschedule',
+                    'booking_id' => $detail->fk_booking_id,
+                    'booking_detail_id' => $detail->id,
+                    'url' => "/admin/detail-booking/{$detail->fk_booking_id}",
+                    'sender_id' => $tenantUser->id,
+                    'sender_name' => $tenantUser->name,
+                    'sender_role' => 'tenant',
+                ]));
+            }
+        });
+    }
+
+    private function findRelatedClosureId(BookingDetail $detail): ?int
+    {
+        return FieldClosure::query()
+            ->where('fk_field_id', $detail->booking->fk_field_id)
+            ->where('field_closure_start_time', '<', $detail->play_date.' '.$detail->end_play_time)
+            ->where('field_closure_end_time', '>', $detail->play_date.' '.$detail->start_play_time)
+            ->value('id');
     }
 
     public function checkRescheduleRules(BookingDetail $detail): void

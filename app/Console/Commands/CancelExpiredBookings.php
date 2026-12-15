@@ -15,7 +15,7 @@ class CancelExpiredBookings extends Command
 {
     protected $signature = 'booking:cancel-expired';
 
-    protected $description = 'Otomatis membatalkan booking yang tidak dibayar dalam waktu 60 menit';
+    protected $description = 'Otomatis membatalkan booking yang tidak dibayar dalam waktu 15 menit';
 
     public function handle()
     {
@@ -23,7 +23,7 @@ class CancelExpiredBookings extends Command
 
         $expiredPayments = Payment::query()
             ->where('status', PaymentStatus::PENDING->value ?? 'pending')
-            ->where('created_at', '<=', now()->subMinutes(60))
+            ->where('created_at', '<', now()->subMinutes(15))
             ->with('booking.details')
             ->get();
 

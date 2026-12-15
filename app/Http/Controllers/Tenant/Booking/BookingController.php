@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Tenant\Booking;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Tenant\Booking\ConfirmBookingRequest;
 use App\Http\Requests\Tenant\Booking\StoreTenantBookingRequest;
+use App\Models\BookingDetail;
 use App\Models\Field;
 use App\Models\Payment;
 use App\Services\DuitkuService;
@@ -75,6 +76,16 @@ class BookingController extends Controller
         } else {
             $fieldId = $request->validated()['field_id'] ?? $request->field_id;
 
+            $sessionError = $this->findExpiredSessionError($groupedSlots);
+            if ($sessionError !== null) {
+                return redirect()->route(self::ROUTE_DASHBOARD)->with('error', $sessionError);
+            }
+
+            $existingSlotError = $this->findExistingTenantSlotError((int) $userId, (int) $fieldId, $groupedSlots);
+            if ($existingSlotError !== null) {
+                return redirect()->route(self::ROUTE_DASHBOARD)->with('error', $existingSlotError);
+            }
+
             // 1. Amankan slot menggunakan Redis Atomic Lock sebelum menyentuh database
             $lockResult = $this->acquireSlotLocks((int) $fieldId, $groupedSlots);
 
@@ -112,6 +123,49 @@ class BookingController extends Controller
         }
 
         return $response;
+    }
+
+    private function findExpiredSessionError(array $groupedSlots): ?string
+    {
+        $now = Carbon::now();
+
+        foreach ($groupedSlots as $playDate => $slots) {
+            foreach ($slots as $slot) {
+                $slotStart = Carbon::parse($playDate.' '.$slot['jam']);
+                if ($now >= $slotStart->copy()->addMinute()) {
+                    return 'Waktu slot '.$slot['jam'].' - '.$slot['jam_akhir'].' pada '.$playDate.' sudah lewat dan tidak dapat dipesan.';
+                }
+            }
+        }
+
+        return null;
+    }
+
+    private function findExistingTenantSlotError(int $userId, int $fieldId, array $groupedSlots): ?string
+    {
+        foreach ($groupedSlots as $playDate => $slots) {
+            foreach ($slots as $slot) {
+                $start = Carbon::parse($slot['jam'])->format('H:i:s');
+                $end = Carbon::parse($slot['jam_akhir'])->format('H:i:s');
+
+                $exists = BookingDetail::query()
+                    ->whereHas('booking', function ($query) use ($userId, $fieldId) {
+                        /** @var \Illuminate\Database\Eloquent\Builder $query */
+                        $query->where('fk_user_id', $userId)->where('fk_field_id', $fieldId);
+                    })
+                    ->where('play_date', $playDate)
+                    ->whereNotIn('status', ['cancelled', 'failed', 'expired'])
+                    ->where('start_play_time', '<', $end)
+                    ->where('end_play_time', '>', $start)
+                    ->exists();
+
+                if ($exists) {
+                    return 'Booking untuk slot ini sudah ada. Metode pembayaran booking yang sudah tersimpan tidak dapat diubah dari halaman penyewa.';
+                }
+            }
+        }
+
+        return null;
     }
 
     /**
