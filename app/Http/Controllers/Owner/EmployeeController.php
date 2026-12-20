@@ -7,6 +7,7 @@ use App\Models\Employee;
 use App\Http\Requests\Owner\StoreEmployeeRequest;
 use App\Http\Requests\Owner\UpdateEmployeeRequest;
 use App\Services\Owner\EmployeeService;
+use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\JsonResponse;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -23,9 +24,7 @@ class EmployeeController extends Controller
 
     public function index(): JsonResponse
     {
-        if ($denied = $this->ensureOwner()) {
-            return $denied;
-        }
+        $this->ensureOwner();
 
         try {
             $employees = $this->employeeService->getEmployeesList();
@@ -43,9 +42,7 @@ class EmployeeController extends Controller
 
     public function store(StoreEmployeeRequest $request): JsonResponse
     {
-        if ($denied = $this->ensureOwner()) {
-            return $denied;
-        }
+        $this->ensureOwner();
 
         try {
             $employee = $this->employeeService->storeEmployee($request->validated());
@@ -64,9 +61,7 @@ class EmployeeController extends Controller
 
     public function update(UpdateEmployeeRequest $request, $id): JsonResponse
     {
-        if ($denied = $this->ensureOwner()) {
-            return $denied;
-        }
+        $this->ensureOwner();
 
         try {
             $employee = Employee::query()->find($id);
@@ -94,9 +89,7 @@ class EmployeeController extends Controller
 
     public function destroy($id): JsonResponse
     {
-        if ($denied = $this->ensureOwner()) {
-            return $denied;
-        }
+        $this->ensureOwner();
 
         try {
             $employee = Employee::query()->find($id);
@@ -122,15 +115,13 @@ class EmployeeController extends Controller
         }
     }
 
-    private function ensureOwner(): ?JsonResponse
+    private function ensureOwner(): void
     {
         if (auth()->user()?->role !== 'owner') {
-            return response()->json([
+            throw new HttpResponseException(response()->json([
                 'success' => false,
                 'message' => 'Akses ditolak.'
-            ], 403);
+            ], 403));
         }
-
-        return null;
     }
 }
