@@ -23,6 +23,10 @@ class EmployeeController extends Controller
 
     public function index(): JsonResponse
     {
+        if ($denied = $this->ensureOwner()) {
+            return $denied;
+        }
+
         try {
             $employees = $this->employeeService->getEmployeesList();
             return response()->json([
@@ -39,6 +43,10 @@ class EmployeeController extends Controller
 
     public function store(StoreEmployeeRequest $request): JsonResponse
     {
+        if ($denied = $this->ensureOwner()) {
+            return $denied;
+        }
+
         try {
             $employee = $this->employeeService->storeEmployee($request->validated());
             return response()->json([
@@ -56,6 +64,10 @@ class EmployeeController extends Controller
 
     public function update(UpdateEmployeeRequest $request, $id): JsonResponse
     {
+        if ($denied = $this->ensureOwner()) {
+            return $denied;
+        }
+
         try {
             $employee = Employee::query()->find($id);
             if (!$employee) {
@@ -82,6 +94,10 @@ class EmployeeController extends Controller
 
     public function destroy($id): JsonResponse
     {
+        if ($denied = $this->ensureOwner()) {
+            return $denied;
+        }
+
         try {
             $employee = Employee::query()->find($id);
             if (!$employee) {
@@ -104,5 +120,17 @@ class EmployeeController extends Controller
                 'message' => 'Gagal menghapus data: ' . $e->getMessage()
             ], 500);
         }
+    }
+
+    private function ensureOwner(): ?JsonResponse
+    {
+        if (auth()->user()?->role !== 'owner') {
+            return response()->json([
+                'success' => false,
+                'message' => 'Akses ditolak.'
+            ], 403);
+        }
+
+        return null;
     }
 }
