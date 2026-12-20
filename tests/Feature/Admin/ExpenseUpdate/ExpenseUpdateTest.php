@@ -21,14 +21,23 @@ class ExpenseUpdateTest extends TestCase
     {   
         parent::setUp();
 
-        $sqlite = config('database.connections.sqlite');
-        $sqlite['database'] = ':memory:';
+        $defaultConnection = (string) config('database.default', 'mysql');
+        if ($defaultConnection === 'sqlite' && extension_loaded('pdo_sqlite')) {
+            $connection = config('database.connections.sqlite');
+            $connection['database'] = ':memory:';
+        } else {
+            $connection = config("database.connections.{$defaultConnection}");
+        }
 
         config([
             'database.default' => self::CONNECTION,
-            'database.connections.'.self::CONNECTION => $sqlite,
+            'database.connections.'.self::CONNECTION => $connection,
         ]);
         DB::purge(self::CONNECTION);
+
+        if ($defaultConnection !== 'sqlite') {
+            Schema::connection(self::CONNECTION)->dropAllTables();
+        }
 
         Schema::connection(self::CONNECTION)->create('users', function (Blueprint $table): void {
             $table->id();

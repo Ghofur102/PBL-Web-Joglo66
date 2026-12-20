@@ -1,5 +1,7 @@
 @extends('tenant.layouts.app')
 
+@section('title', 'Notifikasi')
+
 @section('content')
 <div class="max-w-4xl mx-auto px-3 sm:px-6 lg:px-8 py-6 sm:py-8">
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between pb-6 border-b border-gray-200 gap-4">
