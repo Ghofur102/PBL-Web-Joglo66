@@ -38,7 +38,7 @@ class DownloadReportServiceTest extends ServiceTestCase
         $pdf->shouldReceive('output')->once()->andReturn(ServiceTestData::REPORT_PDF_CONTENT);
         Pdf::shouldReceive('loadHtml')->once()->andReturn($pdf);
 
-        $result = new DownloadReportService($reportService)->generatePdfReport([
+        $result = (new DownloadReportService($reportService))->generatePdfReport([
             't' => $token,
             'bulan' => ServiceTestData::REPORT_MONTH,
             'tahun' => ServiceTestData::REPORT_YEAR,
@@ -53,7 +53,7 @@ class DownloadReportServiceTest extends ServiceTestCase
         $tenantToken = explode('|', $tenant->createToken(ServiceTestData::REPORT_TOKEN)->plainTextToken, ServiceTestData::TWO)[1];
 
         try {
-            new DownloadReportService($reportService)->generatePdfReport([
+            (new DownloadReportService($reportService))->generatePdfReport([
                 't' => $tenantToken,
                 'bulan' => ServiceTestData::REPORT_MONTH,
                 'tahun' => ServiceTestData::REPORT_YEAR,
