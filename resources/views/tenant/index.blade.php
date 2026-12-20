@@ -38,7 +38,10 @@
         <div
             class="w-full md:w-80 h-48 bg-gray-100 rounded-tenant-lg overflow-hidden flex items-center justify-center shadow-inner border border-gray-200">
             @if ($selectedField && $selectedField->image_url)
-                <img src="{{ asset($selectedField->image_url) }}" alt="Gambar Lapangan" class="w-full h-full object-cover">
+                <img src="{{ asset($selectedField->image_url) }}"
+                     onerror="this.onerror=null;this.src='{{ asset('images/joglo66_minisoccer.jpg') }}';"
+                     alt="Gambar Lapangan"
+                     class="w-full h-full object-cover">
             @else
                 <span class="text-gray-400 text-sm font-medium">Gambar tidak tersedia</span>
             @endif

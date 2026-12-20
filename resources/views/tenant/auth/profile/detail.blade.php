@@ -6,11 +6,11 @@
     <div class="max-w-2xl mx-auto mt-16 mb-8 relative">
 
         <div
-            class="absolute -top-5 left-1/2 -translate-x-1/2 bg-primary text-white px-8 py-2.5 rounded-tenant-full font-semibold text-sm shadow-tenant-md z-10 tracking-wide">
+            class="absolute -top-5 left-1/2 -translate-x-1/2 bg-primary text-white px-6 sm:px-8 py-2 rounded-tenant-full font-semibold text-sm shadow-tenant-md z-10 tracking-wide whitespace-nowrap">
             Profil Saya
         </div>
 
-        <div class="bg-white rounded-tenant-lg p-8 md:p-12 shadow-tenant-sm border border-gray-200 relative">
+        <div class="bg-white rounded-tenant-lg px-6 pt-10 pb-8 sm:p-8 md:p-12 shadow-tenant-sm border border-gray-200 relative">
             <h2 class="text-gray-900 text-xl font-bold mb-6 border-b border-gray-100 pb-3">Edit Profil</h2>
 
             <form action="{{ route('profile.update') }}" method="POST" class="flex flex-col gap-4">

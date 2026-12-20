@@ -56,8 +56,10 @@ class SalaryService
 
         $field = Field::query()->first();
         $fieldId = $field ? $field->id : 1;
+        $employee = Employee::query()->find($data['employee_id']);
+        $expenseName = 'Gaji '.($employee->name ?? 'Karyawan');
 
-        DB::transaction(function () use ($data, $monthEnum, $totalExpense, $fieldId, $treasurerUserId) {
+        DB::transaction(function () use ($data, $monthEnum, $totalExpense, $fieldId, $treasurerUserId, $expenseName) {
             $salary = EmployeeSalary::query()
                 ->where('fk_employee_id', $data['employee_id'])
                 ->where('period_month', $monthEnum)
@@ -67,7 +69,10 @@ class SalaryService
             if ($salary) {
                 $expense = Expense::query()->find($salary->fk_expense_id);
                 if ($expense) {
-                    $expense->update(['amount' => $totalExpense]);
+                    $expense->update([
+                        'quantity'   => 1,
+                        'unit_price' => $totalExpense,
+                    ]);
                 }
                 $salary->update([
                     'amount_paid' => $data['amount_paid'],
@@ -79,8 +84,10 @@ class SalaryService
                 $expense = Expense::create([
                     'fk_field_id'  => $fieldId,
                     'fk_user_id'   => $treasurerUserId,
+                    'name'         => $expenseName,
                     'category'     => 'Gaji',
-                    'amount'       => $totalExpense,
+                    'quantity'     => 1,
+                    'unit_price'   => $totalExpense,
                     'expense_date' => now()->toDateString(),
                     'proof_photo'  => 'system_generated',
                     'generate_at'  => now()->toDateString(),
@@ -109,7 +116,7 @@ class SalaryService
         $employees = Employee::query()->where('status', GeneralStatus::ACTIVE->value)->get();
 
         $field = Field::query()->first();
-        $fieldId = $field ? $field->id : 1;
+        $fieldId = $data['field_id'] ?? ($field ? $field->id : 1);
 
         return DB::transaction(function () use ($employees, $monthEnum, $data, $fieldId, $treasurerUserId) {
             $syncedCount = 0;
@@ -126,8 +133,10 @@ class SalaryService
                     $expense = Expense::create([
                         'fk_field_id'  => $fieldId,
                         'fk_user_id'   => $treasurerUserId,
+                        'name'         => 'Gaji '.$emp->name,
                         'category'     => 'Gaji',
-                        'amount'       => $emp->base_salary,
+                        'quantity'     => 1,
+                        'unit_price'   => $emp->base_salary,
                         'expense_date' => now()->toDateString(),
                         'proof_photo'  => 'system_generated',
                         'generate_at'  => now()->toDateString(),

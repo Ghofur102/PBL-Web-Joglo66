@@ -161,14 +161,29 @@ class FieldService
                 'reason'                   => $data['reason'],
             ]);
 
+            $closureStart = Carbon::parse($data['field_closure_start_time']);
+            $closureEnd = Carbon::parse($data['field_closure_end_time']);
+
             $affectedBookings = BookingDetail::whereHas('booking', function ($query) use ($data) {
                     /** @var \Illuminate\Database\Eloquent\Builder $query */
                     $query->where('fk_field_id', $data['fk_field_id']);
                 })
-                ->whereRaw('TIMESTAMP(play_date, start_play_time) < ? && TIMESTAMP(play_date, end_play_time) > ?', [
-                    $data['field_closure_end_time'],
-                    $data['field_closure_start_time'],
-                ])
+                ->where(function ($query) use ($closureEnd) {
+                    /** @var \Illuminate\Database\Eloquent\Builder $query */
+                    $query->where('play_date', '<', $closureEnd->toDateString())
+                        ->orWhere(function ($query) use ($closureEnd) {
+                            $query->where('play_date', $closureEnd->toDateString())
+                                ->where('start_play_time', '<', $closureEnd->format(self::TIME_FORMAT));
+                        });
+                })
+                ->where(function ($query) use ($closureStart) {
+                    /** @var \Illuminate\Database\Eloquent\Builder $query */
+                    $query->where('play_date', '>', $closureStart->toDateString())
+                        ->orWhere(function ($query) use ($closureStart) {
+                            $query->where('play_date', $closureStart->toDateString())
+                                ->where('end_play_time', '>', $closureStart->format(self::TIME_FORMAT));
+                        });
+                })
                 ->whereNotIn('status', [
                     BookingDetailStatus::CANCELLED->value,
                     BookingDetailStatus::FIELD_CLOSURE->value,
@@ -209,6 +224,14 @@ class FieldService
                 'affected_bookings' => $affectedBookings
             ];
         });
+    }
+
+    public function openField(int $fieldId): Field
+    {
+        $field = Field::query()->findOrFail($fieldId);
+        $field->update(['status' => GeneralStatus::ACTIVE->value]);
+
+        return $field;
     }
 
     private function getFieldClosuresForDate(int $fieldId, string $date): \Illuminate\Support\Collection

@@ -1,0 +1,2 @@
+[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+$env:PATH = 'C:\Program Files\FlyEnv-Data\app\php-8.6.0;' + $env:PATH #FlyEnv-ID-z0ipj7XS0PhplH9LZXz9E6ucim3s22L8

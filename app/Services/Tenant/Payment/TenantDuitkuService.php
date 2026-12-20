@@ -14,6 +14,7 @@ use UnexpectedValueException;
 class TenantDuitkuService
 {
     private const CODE_DUITKU_SUCCESS = '00';
+    private const PAYMENT_EXPIRY_MINUTES = 15;
 
     public function processWebhookCallback(array $payload): void
     {
@@ -61,8 +62,24 @@ class TenantDuitkuService
             return;
         }
 
+        if ($payment->created_at !== null && $payment->created_at->lt(now()->subMinutes(self::PAYMENT_EXPIRY_MINUTES))) {
+            DB::transaction(function () use ($payment) {
+                $payment->update([
+                    'status' => PaymentStatus::FAILED->value,
+                ]);
+
+                BookingDetail::query()->where('fk_booking_id', $payment->fk_booking_id)->update([
+                    'status' => BookingDetailStatus::CANCELLED->value,
+                ]);
+            });
+
+            Log::info("Kedaluwarsa: Pembayaran {$payment->reference_id} melewati batas waktu 15 menit.");
+            return;
+        }
+
         $bookingId = explode('-', $payload['merchantOrderId'])[0];
         $paymentCode = $payload['paymentCode'] ?? 'unknown';
+        // Kedaluwarsa sudah ditangani di atas sebelum status pembayaran diubah.
 
         DB::transaction(function () use ($payment, $payload, $paymentCode, $bookingId) {
             if ($payload['resultCode'] === self::CODE_DUITKU_SUCCESS) {

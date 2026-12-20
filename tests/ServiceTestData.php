@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Unit\Services;
+namespace Tests;
 
 use App\Enums\BookingDetailStatus;
 use App\Enums\CancelRefundStatus;
@@ -35,6 +35,8 @@ final class ServiceTestData
     public const TIME_11_30 = '11:30:00';
     public const TIME_10_30_SHORT = '10:30';
     public const TIME_11_30_SHORT = '11:30';
+    public const TIME_22_00_SHORT = '22:00';
+    public const TIME_23_00_SHORT = '23:00';
 
     public const ZERO = 0;
     public const ONE = 1;
@@ -101,6 +103,7 @@ final class ServiceTestData
     public const ROLE_OWNER = UserRole::OWNER->value;
     public const ROLE_TENANT = UserRole::TENANT->value;
     public const ROLE_ADMIN = UserRole::ADMIN->value;
+    public const ROLE_WORKER = UserRole::WORKER->value;
 
     public const GENERAL_ACTIVE = GeneralStatus::ACTIVE->value;
     public const GENERAL_INACTIVE = GeneralStatus::INACTIVE->value;
@@ -128,6 +131,7 @@ final class ServiceTestData
     public const PAYMENT_TYPE_REFUND = PaymentType::REFUND->value;
 
     public const CANCEL_REASON = 'Lapangan tidak dapat digunakan';
+    public const RESCHEDULE_REASON = 'Jadwal berbenturan dengan agenda lain';
     public const REJECT_REASON = 'Bukti pembatalan belum lengkap';
     public const REFERENCE_PREFIX = 'CNL-REF-';
 

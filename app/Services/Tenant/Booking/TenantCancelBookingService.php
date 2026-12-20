@@ -9,6 +9,7 @@ use App\Enums\PaymentType;
 use App\Models\BookingCancelled;
 use App\Models\BookingDetail;
 use App\Models\BookingReschedule;
+use App\Models\FieldClosure;
 use App\Models\FieldWorker;
 use App\Models\Payment;
 use App\Models\User;
@@ -19,6 +20,7 @@ use DomainException;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Str;
 use UnexpectedValueException;
 
 class TenantCancelBookingService
@@ -66,6 +68,12 @@ class TenantCancelBookingService
 
     public function processCancellation(BookingDetail $detail, string $reason): void
     {
+        if ($this->isFieldClosureDetail($detail)) {
+            $this->processClosureCancellation($detail, $reason);
+
+            return;
+        }
+
         if (strtolower($detail->status) === 'waiting') {
             throw new UnexpectedValueException('Pesanan yang belum dibayar tidak dapat diajukan cancel.');
         }
@@ -148,6 +156,51 @@ class TenantCancelBookingService
                         'sender_role' => 'tenant',
                     ]));
                 }
+            }
+        });
+    }
+
+    private function isFieldClosureDetail(BookingDetail $detail): bool
+    {
+        return strtolower((string) $detail->status) === BookingDetailStatus::FIELD_CLOSURE->value;
+    }
+
+    private function processClosureCancellation(BookingDetail $detail, string $reason): void
+    {
+        $field = $detail->booking->field;
+        $netPaid = $this->calculatePaymentTotals($detail);
+        $closureId = FieldClosure::query()
+            ->where('fk_field_id', $field->id)
+            ->where('field_closure_start_time', '<', $detail->play_date.' '.$detail->end_play_time)
+            ->where('field_closure_end_time', '>', $detail->play_date.' '.$detail->start_play_time)
+            ->value('id');
+
+        DB::connection(self::DB_CONNECTION)->transaction(function () use ($detail, $reason, $netPaid, $closureId) {
+            BookingCancelled::create([
+                'fk_booking_detail_id' => $detail->id,
+                'fk_field_closure_id' => $closureId,
+                'cancle_date' => now()->toDateString(),
+                'reason' => $reason,
+                'status_refund' => CancelRefundStatus::FULL->value,
+                'approval_status' => 'approved',
+                'sender_by' => 'tenant',
+            ]);
+
+            $detail->update([
+                'status' => BookingDetailStatus::CLOSED_FIELD_CANCELLED->value,
+            ]);
+
+            if ($netPaid > 0) {
+                Payment::create([
+                    'fk_booking_id' => $detail->fk_booking_id,
+                    'fk_booking_detail_id' => $detail->id,
+                    'reference_id' => 'CNL-REF-'.strtoupper(Str::random(10)),
+                    'payment_type' => PaymentType::REFUND->value,
+                    'method' => 'cash',
+                    'amount' => $netPaid,
+                    'status' => PaymentStatus::SUCCESS->value,
+                    'paid_at' => now(),
+                ]);
             }
         });
     }

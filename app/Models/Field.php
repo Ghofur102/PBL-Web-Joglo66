@@ -21,6 +21,7 @@ class Field extends CoreDmlModel
         'min_cancel_days',
         'min_reschedule_days',
         'max_reschedule_times',
+        'status',
     ];
 
     public function user(): BelongsTo

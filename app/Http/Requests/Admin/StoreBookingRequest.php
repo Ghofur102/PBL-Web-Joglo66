@@ -18,7 +18,7 @@ class StoreBookingRequest extends FormRequest
             'field_id'                   => ['required', 'integer', 'exists:fields,id'],
             'team_name'                  => ['required', 'string', 'max:50'],
             'booking_date'               => ['required', 'date'],
-            'customer_phone'             => ['nullable', 'string', 'max:20'],
+            'customer_phone'             => ['nullable', 'string', 'max:20', 'regex:/^[0-9+\-\s()]+$/'],
             'customer_email'             => ['nullable', 'email', 'max:100'],
             'notes'                      => ['nullable', 'string'],
             'details'                    => ['required', 'array', 'min:1'],

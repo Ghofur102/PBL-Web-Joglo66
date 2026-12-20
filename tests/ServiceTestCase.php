@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Unit\Services;
+namespace Tests;
 
 use App\Enums\GeneralStatus;
 use App\Models\Attribute;
@@ -8,6 +8,7 @@ use App\Models\Booking;
 use App\Models\BookingCancelled;
 use App\Models\BookingAttribute;
 use App\Models\BookingDetail;
+use App\Models\BookingReschedule;
 use App\Models\Field;
 use App\Models\Payment;
 use App\Models\FieldPrice;
@@ -36,11 +37,6 @@ abstract class ServiceTestCase extends TestCase
 
         DB::purge('mysql');
         DB::purge('mysql_joglo66_app');
-
-        $this->artisan('migrate:fresh', [
-            '--database' => 'mysql',
-            '--force' => true,
-        ])->assertExitCode(0);
     }
 
     protected function tearDown(): void
@@ -257,6 +253,70 @@ abstract class ServiceTestCase extends TestCase
         FieldRefundRule::query()->create([
             'fk_field_id' => $field->id,
             'rule_type' => 'reschedule',
+            'min_hours_before' => ServiceTestData::ZERO,
+            'refund_percent' => ServiceTestData::ONE_HUNDRED_THOUSAND / ServiceTestData::ONE_THOUSAND,
+            'is_active' => true,
+        ]);
+
+        return [$detail, $tenant, $owner];
+    }
+
+    protected function createPendingReschedule(
+        BookingDetail $detail,
+        string $newPlayDate = ServiceTestData::DATE_26_OCT_2026,
+        string $newStartTime = ServiceTestData::TIME_10_00,
+        string $newEndTime = ServiceTestData::TIME_11_00,
+        int $newPrice = ServiceTestData::ONE_HUNDRED_THOUSAND,
+    ): BookingReschedule {
+        return BookingReschedule::query()->create([
+            'fk_booking_detail_id' => $detail->id,
+            'old_date' => $detail->play_date,
+            'new_play_date' => $newPlayDate,
+            'new_start_play_time' => $newStartTime,
+            'new_end_play_time' => $newEndTime,
+            'new_price' => $newPrice,
+            'status_refund' => 'none',
+            'reason' => ServiceTestData::RESCHEDULE_REASON,
+            'approval_status' => ServiceTestData::APPROVAL_PENDING,
+            'sender_by' => ServiceTestData::ROLE_TENANT,
+        ]);
+    }
+
+    protected function createSuccessfulPayment(
+        BookingDetail $detail,
+        int $amount = 150000,
+        string $paymentType = ServiceTestData::PAYMENT_DOWN_PAYMENT,
+    ): Payment {
+        return Payment::query()->create([
+            'fk_booking_id' => $detail->fk_booking_id,
+            'fk_booking_detail_id' => $detail->id,
+            'reference_id' => 'PAY-SUCCESS-' . $detail->id,
+            'payment_type' => $paymentType,
+            'method' => ServiceTestData::PAYMENT_METHOD_CASH,
+            'amount' => $amount,
+            'status' => ServiceTestData::PAYMENT_SUCCESS,
+            'paid_at' => now(),
+        ]);
+    }
+
+    protected function createCancellationFixture(): array
+    {
+        Carbon::setTestNow(ServiceTestData::dateTime(ServiceTestData::DATE_20_OCT_2026, ServiceTestData::TIME_10_00));
+        $owner = $this->createUser(ServiceTestData::ROLE_OWNER, ServiceTestData::EMAIL_OWNER);
+        $tenant = $this->createUser(ServiceTestData::ROLE_TENANT, ServiceTestData::EMAIL_TENANT_BUDI, ServiceTestData::CUSTOMER_BUDI);
+        $field = $this->createField($owner, ServiceTestData::FIELD_PRIMARY);
+        $booking = $this->createBooking($tenant, $field, ServiceTestData::TEAM_PRIMARY, ServiceTestData::PHONE_PRIMARY);
+        $detail = $this->createBookingDetail(
+            $booking,
+            ServiceTestData::DATE_25_OCT_2026,
+            ServiceTestData::TIME_10_00,
+            ServiceTestData::TIME_11_00,
+            ServiceTestData::BOOKING_ACTIVE,
+        );
+
+        FieldRefundRule::query()->create([
+            'fk_field_id' => $field->id,
+            'rule_type' => 'cancel',
             'min_hours_before' => ServiceTestData::ZERO,
             'refund_percent' => ServiceTestData::ONE_HUNDRED_THOUSAND / ServiceTestData::ONE_THOUSAND,
             'is_active' => true,

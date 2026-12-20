@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Treasure;
 
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\Traits\FieldAccessTrait;
 use App\Http\Requests\Treasure\GetSalaryRequest;
 use App\Http\Requests\Treasure\UpdateSalaryRequest;
 use App\Http\Requests\Treasure\SyncSalaryRequest;
@@ -16,6 +17,8 @@ use Throwable;
 
 class SalaryController extends Controller
 {
+    use FieldAccessTrait;
+
     private string $statusAccessDenied = 'Akses ditolak.';
     protected SalaryService $salaryService;
 
@@ -92,7 +95,18 @@ class SalaryController extends Controller
                 throw new AccessDeniedHttpException($this->statusAccessDenied);
             }
 
-            $syncedCount = $this->salaryService->syncMonthlySalaries($request->validated(), $user->id);
+            $payload = $request->validated();
+            $fieldId = $request->input('field_id');
+
+            if ($fieldId !== null) {
+                if (! $this->checkFieldAccess($user, (int) $fieldId)) {
+                    throw new AccessDeniedHttpException($this->statusAccessDenied);
+                }
+
+                $payload['field_id'] = (int) $fieldId;
+            }
+
+            $syncedCount = $this->salaryService->syncMonthlySalaries($payload, $user->id);
 
             $data = [
                 'success' => true,
