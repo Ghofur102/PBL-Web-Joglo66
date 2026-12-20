@@ -8,7 +8,7 @@ use App\Http\Requests\Owner\DownloadReportRequest;
 use App\Models\User;
 use App\Services\Owner\DownloadReportService;
 use Mockery;
-use Tests\TestCase;
+use Illuminate\Foundation\Testing\TestCase;
 
 class Bug0304VerificationTest extends TestCase
 {
