@@ -38,16 +38,24 @@ class AdminFunctionalRequirementsTest extends TestCase
     {
         parent::setUp();
 
-        $sqlite = config('database.connections.sqlite');
-        $sqlite['database'] = ':memory:';
+        $defaultConnection = (string) config('database.default', 'mysql');
+        if ($defaultConnection === 'sqlite' && extension_loaded('pdo_sqlite')) {
+            $connection = config('database.connections.sqlite');
+            $connection['database'] = ':memory:';
+        } else {
+            $connection = config("database.connections.{$defaultConnection}");
+        }
 
         config([
             'database.default' => self::CONNECTION,
-            'database.connections.'.self::CONNECTION => $sqlite,
+            'database.connections.'.self::CONNECTION => $connection,
         ]);
         DB::purge(self::CONNECTION);
 
         $schema = Schema::connection(self::CONNECTION);
+        if ($defaultConnection !== 'sqlite') {
+            $schema->dropAllTables();
+        }
         $schema->create('users', function (Blueprint $table): void {
             $table->id();
             $table->string('name');

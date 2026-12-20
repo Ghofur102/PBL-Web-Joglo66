@@ -10,13 +10,24 @@ trait UsesInMemoryDatabase
 {
     protected function setUpInMemoryDatabase(): void
     {
-        $connection = config('database.connections.sqlite');
-        $connection['database'] = ':memory:';
+        $defaultConnection = (string) config('database.default', 'mysql');
+
+        if ($defaultConnection === 'sqlite' && extension_loaded('pdo_sqlite')) {
+            $connection = config('database.connections.sqlite');
+            $connection['database'] = ':memory:';
+        } else {
+            $connection = config("database.connections.{$defaultConnection}");
+        }
+
         config([
             'database.default' => 'mysql_joglo66_app',
             'database.connections.mysql_joglo66_app' => $connection,
         ]);
         DB::purge('mysql_joglo66_app');
+
+        if ($defaultConnection !== 'sqlite') {
+            Schema::connection('mysql_joglo66_app')->dropAllTables();
+        }
     }
 
     protected function createUsersTable(): void
