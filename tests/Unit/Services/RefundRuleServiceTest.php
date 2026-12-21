@@ -15,6 +15,11 @@ use Tests\TestCase;
 #[RunTestsInSeparateProcesses]
 class RefundRuleServiceTest extends TestCase
 {
+    protected function truncateDatabaseTables(): void
+    {
+        // This unit test manages its own minimal schema in setUp().
+    }
+
     protected function setUp(): void
     {
         parent::setUp();

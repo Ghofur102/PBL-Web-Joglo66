@@ -8,6 +8,11 @@ use Illuminate\Support\Facades\Schema;
 
 trait UsesInMemoryDatabase
 {
+    protected function truncateDatabaseTables(): void
+    {
+        // Unit tests using this trait manage their own minimal schema in setUpInMemoryDatabase().
+    }
+
     protected function setUpInMemoryDatabase(): void
     {
         $defaultConnection = (string) config('database.default', 'mysql');
