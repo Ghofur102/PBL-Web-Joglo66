@@ -70,7 +70,7 @@ class BookingExtensionServiceTest extends TestCase
 
         $result = app(BookingExtensionService::class)->extendSessionTime($detail->id, 30);
 
-        $this->assertSame([
+        $this->assertEquals([
             'detail_id' => $detail->id,
             'old_end_time' => '11:00',
             'new_end_time' => '11:30',

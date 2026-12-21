@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\GeneralStatus;
 use App\Models\Attribute;
 use App\Services\Admin\AttributeService;
 use App\Http\Controllers\Controller;
