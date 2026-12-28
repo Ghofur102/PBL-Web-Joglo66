@@ -313,14 +313,21 @@ function updateSelectedInfo(ctx) {
     if (priceEl) priceEl.textContent = 'Rp ' + new Intl.NumberFormat('id-ID').format(total);
 }
 
+function changeMonth(ctx, delta) {
+    // Anchor to day 1 so navigating from 29/30/31 never overflows into the following month.
+    ctx.currentDate = new Date(ctx.currentDate.getFullYear(), ctx.currentDate.getMonth() + delta, 1);
+    renderCalendar(ctx);
+}
+
 export function initializeBookingApp() {
     const appData = document.getElementById('booking-app');
     if (!appData) return;
 
+    const today = new Date();
     const ctx = {
         fieldId: appData.dataset.fieldId,
         fetchUrl: appData.dataset.fetchUrl,
-        currentDate: new Date(),
+        currentDate: new Date(today.getFullYear(), today.getMonth(), 1),
         selectedDate: null,
         allSlots: [],
         selectedSlots: [],
@@ -341,18 +348,12 @@ export function initializeBookingApp() {
 
     const prevBtn = document.getElementById('btnPrevMonth');
     if (prevBtn) {
-        prevBtn.onclick = () => {
-            ctx.currentDate.setMonth(ctx.currentDate.getMonth() - 1);
-            renderCalendar(ctx);
-        };
+        prevBtn.onclick = () => changeMonth(ctx, -1);
     }
 
     const nextBtn = document.getElementById('btnNextMonth');
     if (nextBtn) {
-        nextBtn.onclick = () => {
-            ctx.currentDate.setMonth(ctx.currentDate.getMonth() + 1);
-            renderCalendar(ctx);
-        };
+        nextBtn.onclick = () => changeMonth(ctx, 1);
     }
 
     const initialToday = new Date();

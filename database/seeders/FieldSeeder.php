@@ -30,7 +30,7 @@ class FieldSeeder extends Seeder
             ['name' => 'Joglo66 Mini Soccer'],
             [
                 'description'          => 'Lapangan rumput sintetis premium standar FIFA dengan fasilitas lampu sorot malam dan tribun penonton nyaman.',
-                'image_url'            => 'storage/fields/joglo66_minisoccer.jpg',
+                'image_url'            => 'images/joglo66_minisoccer.jpg',
                 'category'             => 'mini soccer',
                 'fk_user_id'           => $owner->id,
                 'min_cancel_days'      => 3,
