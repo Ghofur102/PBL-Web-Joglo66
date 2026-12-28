@@ -121,6 +121,27 @@ function renderCalendar(ctx) {
     renderNextMonthEmptyDays(calendarDays);
 }
 
+function renderSlotError(ctx, slotGrid, date) {
+    slotGrid.innerHTML = '';
+
+    const container = document.createElement('div');
+    container.className = 'col-span-2 flex flex-col items-center justify-center gap-3 py-8 text-center bg-red-50 rounded-tenant-md border border-dashed border-red-200';
+
+    const msg = document.createElement('p');
+    msg.className = 'text-red-600 text-sm font-medium';
+    msg.textContent = 'Gagal memuat jadwal slot.';
+
+    const retryBtn = document.createElement('button');
+    retryBtn.type = 'button';
+    retryBtn.className = 'px-4 py-1.5 text-xs font-semibold text-white bg-red-600 hover:bg-red-700 rounded-md transition cursor-pointer';
+    retryBtn.textContent = 'Coba Lagi';
+    retryBtn.onclick = () => selectDate(ctx, date);
+
+    container.appendChild(msg);
+    container.appendChild(retryBtn);
+    slotGrid.appendChild(container);
+}
+
 function selectDate(ctx, date) {
     ctx.selectedDate = date;
     renderCalendar(ctx);
@@ -136,13 +157,22 @@ function selectDate(ctx, date) {
     slotGrid.innerHTML = '<div class="col-span-2 text-center py-8 text-gray-500 bg-gray-50 rounded-tenant-md animate-pulse border border-dashed border-gray-300 text-sm">Memuat slot...</div>';
 
     fetch(`${ctx.fetchUrl}?field_id=${ctx.fieldId}&date=${dateStr}`)
-        .then(res => res.json())
+        .then(async (res) => {
+            if (!res.ok) {
+                throw new Error(`HTTP ${res.status}`);
+            }
+            const data = await res.json();
+            if (!data || data.success === false || !Array.isArray(data.slots)) {
+                throw new Error('Format jadwal tidak valid');
+            }
+            return data;
+        })
         .then(data => {
-            ctx.allSlots = data.slots || [];
+            ctx.allSlots = data.slots;
             renderSlotJam(ctx);
         })
         .catch(() => {
-            slotGrid.innerHTML = '<div class="col-span-2 text-center py-8 text-red-500 text-sm">Gagal memuat jadwal slot.</div>';
+            renderSlotError(ctx, slotGrid, date);
         });
 }
 
@@ -249,14 +279,21 @@ function updateSelectedInfo(ctx) {
     if (priceEl) priceEl.textContent = 'Rp ' + new Intl.NumberFormat('id-ID').format(total);
 }
 
+function changeMonth(ctx, delta) {
+    // Anchor to day 1 so navigating from 29/30/31 never overflows into the following month.
+    ctx.currentDate = new Date(ctx.currentDate.getFullYear(), ctx.currentDate.getMonth() + delta, 1);
+    renderCalendar(ctx);
+}
+
 export function initializeBookingApp() {
     const appData = document.getElementById('booking-app');
     if (!appData) return;
 
+    const today = new Date();
     const ctx = {
         fieldId: appData.dataset.fieldId,
         fetchUrl: appData.dataset.fetchUrl,
-        currentDate: new Date(),
+        currentDate: new Date(today.getFullYear(), today.getMonth(), 1),
         selectedDate: null,
         allSlots: [],
         selectedSlots: []
@@ -264,18 +301,12 @@ export function initializeBookingApp() {
 
     const prevBtn = document.getElementById('btnPrevMonth');
     if (prevBtn) {
-        prevBtn.onclick = () => {
-            ctx.currentDate.setMonth(ctx.currentDate.getMonth() - 1);
-            renderCalendar(ctx);
-        };
+        prevBtn.onclick = () => changeMonth(ctx, -1);
     }
 
     const nextBtn = document.getElementById('btnNextMonth');
     if (nextBtn) {
-        nextBtn.onclick = () => {
-            ctx.currentDate.setMonth(ctx.currentDate.getMonth() + 1);
-            renderCalendar(ctx);
-        };
+        nextBtn.onclick = () => changeMonth(ctx, 1);
     }
 
     const initialToday = new Date();
