@@ -7,6 +7,7 @@ use App\Models\Employee;
 use App\Http\Requests\Owner\StoreEmployeeRequest;
 use App\Http\Requests\Owner\UpdateEmployeeRequest;
 use App\Services\Owner\EmployeeService;
+use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\JsonResponse;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -23,6 +24,8 @@ class EmployeeController extends Controller
 
     public function index(): JsonResponse
     {
+        $this->ensureOwner();
+
         try {
             $employees = $this->employeeService->getEmployeesList();
             return response()->json([
@@ -39,6 +42,8 @@ class EmployeeController extends Controller
 
     public function store(StoreEmployeeRequest $request): JsonResponse
     {
+        $this->ensureOwner();
+
         try {
             $employee = $this->employeeService->storeEmployee($request->validated());
             return response()->json([
@@ -56,6 +61,8 @@ class EmployeeController extends Controller
 
     public function update(UpdateEmployeeRequest $request, $id): JsonResponse
     {
+        $this->ensureOwner();
+
         try {
             $employee = Employee::query()->find($id);
             if (!$employee) {
@@ -82,6 +89,8 @@ class EmployeeController extends Controller
 
     public function destroy($id): JsonResponse
     {
+        $this->ensureOwner();
+
         try {
             $employee = Employee::query()->find($id);
             if (!$employee) {
@@ -103,6 +112,16 @@ class EmployeeController extends Controller
                 'success' => false,
                 'message' => 'Gagal menghapus data: ' . $e->getMessage()
             ], 500);
+        }
+    }
+
+    private function ensureOwner(): void
+    {
+        if (auth()->user()?->role !== 'owner') {
+            throw new HttpResponseException(response()->json([
+                'success' => false,
+                'message' => 'Akses ditolak.'
+            ], 403));
         }
     }
 }

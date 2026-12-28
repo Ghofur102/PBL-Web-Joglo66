@@ -121,25 +121,53 @@ function renderCalendar(ctx) {
     renderNextMonthEmptyDays(calendarDays);
 }
 
-function renderSlotError(ctx, slotGrid, date) {
-    slotGrid.innerHTML = '';
+function isSlotExpired(dateStr, jam, now) {
+    const todayStr = getLocalDateFormat(now);
+    if (dateStr < todayStr) {
+        return true;
+    }
+    if (dateStr > todayStr) {
+        return false;
+    }
+    const [slotHour, slotMinute] = jam.split(':').map(Number);
+    return slotHour < now.getHours() || (slotHour === now.getHours() && slotMinute <= now.getMinutes());
+}
 
-    const container = document.createElement('div');
-    container.className = 'col-span-2 flex flex-col items-center justify-center gap-3 py-8 text-center bg-red-50 rounded-tenant-md border border-dashed border-red-200';
+function showExpiredSlotNotice(removedCount) {
+    const formEl = document.getElementById('bookingForm');
+    if (!formEl) return;
+    let notice = document.getElementById('expiredSlotNotice');
+    if (!notice) {
+        notice = document.createElement('div');
+        notice.id = 'expiredSlotNotice';
+        notice.className = 'mb-4 rounded-tenant-md border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-800';
+        formEl.parentNode.insertBefore(notice, formEl);
+    }
+    notice.textContent = `${removedCount} slot yang sudah melewati batas waktu telah dikeluarkan dari pilihan Anda. Total harga dan data pemesanan telah diperbarui.`;
+}
 
-    const msg = document.createElement('p');
-    msg.className = 'text-red-600 text-sm font-medium';
-    msg.textContent = 'Gagal memuat jadwal slot.';
-
-    const retryBtn = document.createElement('button');
-    retryBtn.type = 'button';
-    retryBtn.className = 'px-4 py-1.5 text-xs font-semibold text-white bg-red-600 hover:bg-red-700 rounded-md transition cursor-pointer';
-    retryBtn.textContent = 'Coba Lagi';
-    retryBtn.onclick = () => selectDate(ctx, date);
-
-    container.appendChild(msg);
-    container.appendChild(retryBtn);
-    slotGrid.appendChild(container);
+function pruneExpiredSelectedSlots(ctx, loadedDateStr = null, loadedSlots = null) {
+    const now = new Date();
+    const beforeCount = ctx.selectedSlots.length;
+    ctx.selectedSlots = ctx.selectedSlots.filter((s) => {
+        if (isSlotExpired(s.date, s.jam, now)) {
+            return false;
+        }
+        if (loadedDateStr && loadedSlots && s.date === loadedDateStr) {
+            const matched = loadedSlots.find(slot => slot.jam === s.jam);
+            if (matched && matched.status !== 'kosong') {
+                return false;
+            }
+        }
+        return true;
+    });
+    const removedCount = beforeCount - ctx.selectedSlots.length;
+    if (removedCount > 0) {
+        renderCalendar(ctx);
+        updateSelectedInfo(ctx);
+        showExpiredSlotNotice(removedCount);
+    }
+    return removedCount;
 }
 
 function selectDate(ctx, date) {
@@ -154,25 +182,31 @@ function selectDate(ctx, date) {
     const slotGrid = document.getElementById('slotGrid');
     if (!slotGrid) return;
 
+    if (ctx.activeFetchController) {
+        ctx.activeFetchController.abort();
+    }
+    const controller = new AbortController();
+    ctx.activeFetchController = controller;
+    ctx.latestFetchId += 1;
+    const fetchId = ctx.latestFetchId;
+
     slotGrid.innerHTML = '<div class="col-span-2 text-center py-8 text-gray-500 bg-gray-50 rounded-tenant-md animate-pulse border border-dashed border-gray-300 text-sm">Memuat slot...</div>';
 
-    fetch(`${ctx.fetchUrl}?field_id=${ctx.fieldId}&date=${dateStr}`)
-        .then(async (res) => {
-            if (!res.ok) {
-                throw new Error(`HTTP ${res.status}`);
-            }
-            const data = await res.json();
-            if (!data || data.success === false || !Array.isArray(data.slots)) {
-                throw new Error('Format jadwal tidak valid');
-            }
-            return data;
-        })
+    fetch(`${ctx.fetchUrl}?field_id=${ctx.fieldId}&date=${dateStr}`, { signal: controller.signal })
+        .then(res => res.json())
         .then(data => {
-            ctx.allSlots = data.slots;
+            if (fetchId !== ctx.latestFetchId || getLocalDateFormat(ctx.selectedDate) !== dateStr) {
+                return;
+            }
+            ctx.allSlots = data.slots || [];
+            pruneExpiredSelectedSlots(ctx, dateStr, ctx.allSlots);
             renderSlotJam(ctx);
         })
-        .catch(() => {
-            renderSlotError(ctx, slotGrid, date);
+        .catch((err) => {
+            if (err?.name === 'AbortError' || fetchId !== ctx.latestFetchId || getLocalDateFormat(ctx.selectedDate) !== dateStr) {
+                return;
+            }
+            slotGrid.innerHTML = '<div class="col-span-2 text-center py-8 text-red-500 text-sm">Gagal memuat jadwal slot.</div>';
         });
 }
 
@@ -296,8 +330,21 @@ export function initializeBookingApp() {
         currentDate: new Date(today.getFullYear(), today.getMonth(), 1),
         selectedDate: null,
         allSlots: [],
-        selectedSlots: []
+        selectedSlots: [],
+        activeFetchController: null,
+        latestFetchId: 0
     };
+
+    const bookingForm = document.getElementById('bookingForm');
+    if (bookingForm) {
+        bookingForm.addEventListener('submit', (e) => {
+            const removed = pruneExpiredSelectedSlots(ctx);
+            if (removed > 0) {
+                e.preventDefault();
+                renderSlotJam(ctx);
+            }
+        });
+    }
 
     const prevBtn = document.getElementById('btnPrevMonth');
     if (prevBtn) {

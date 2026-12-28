@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Owner;
 
+use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Owner\DownloadReportRequest;
 use App\Services\Owner\DownloadReportService;
@@ -20,6 +21,20 @@ class DownloadReportController extends Controller
 
     public function download(DownloadReportRequest $request): Response
     {
+        return $this->renderPdfResponse($request, 'attachment');
+    }
+
+    public function preview(DownloadReportRequest $request): Response
+    {
+        if ($request->user()?->role !== UserRole::OWNER->value) {
+            return response('Akses Ditolak: Anda bukan Owner.', 403, ['Content-Type' => 'text/plain']);
+        }
+
+        return $this->renderPdfResponse($request, 'inline');
+    }
+
+    private function renderPdfResponse(DownloadReportRequest $request, string $disposition): Response
+    {
         $status = 200;
         $headers = [];
         $content = '';
@@ -29,6 +44,10 @@ class DownloadReportController extends Controller
 
             $content = $result['content'];
             $headers = $result['headers'];
+
+            if ($disposition === 'inline' && isset($headers['Content-Disposition'])) {
+                $headers['Content-Disposition'] = preg_replace('/^attachment;/', 'inline;', $headers['Content-Disposition']);
+            }
         } catch (HttpException $e) {
             $status = $e->getStatusCode();
             $content = $e->getMessage();
